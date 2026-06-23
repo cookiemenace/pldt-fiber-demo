@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.local
+*.log
+.claude/
+
+# tesseract lang data (fetched at runtime)
+*.traineddata

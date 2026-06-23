@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+/* PLDT palette — sampled from the mockups: deep royal navy headers/CTAs, bright blue
+   for prices/links, green for success + value badges, magenta-red logo accent. */
+@theme {
+  --color-pldt-navy: #1b2ba0;
+  --color-pldt-navy-deep: #14206f;
+  --color-pldt-blue: #2350e6;
+  --color-pldt-green: #18a05a;
+  --color-pldt-red: #e2231a;
+  --color-ink: #141a2e;
+  --color-ink-soft: #5c6678;
+  --color-mist: #f4f7fc;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #e9eef7;
+  color: var(--color-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Hero scan-line sweeping over the modem label */
+@keyframes scanline {
+  0% {
+    top: 6%;
+  }
+  50% {
+    top: 90%;
+  }
+  100% {
+    top: 6%;
+  }
+}
+.animate-scanline {
+  animation: scanline 2.1s ease-in-out infinite;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.animate-pop {
+  animation: pop 0.45s ease-out both;
+}
+
+@keyframes fadeup {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fadeup {
+  animation: fadeup 0.3s ease-out both;
+}

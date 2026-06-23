@@ -1,0 +1,78 @@
+{
+  "product": "PLDT Home Fiber Prepaid",
+  "launch_year": 2026,
+  "denomination_matrix": {
+    "description": "Pricing grid keyed by speed (Mbps) and validity (days)",
+    "currency": "PHP",
+    "matrix": {
+      "50_mbps": {
+        "1_day": 50,
+        "7_days": 199,
+        "15_days": 379,
+        "30_days": 699,
+        "365_days": 6999
+      },
+      "100_mbps": {
+        "1_day": 99,
+        "7_days": 379,
+        "15_days": 549,
+        "30_days": 999,
+        "365_days": 9999
+      },
+      "300_mbps": {
+        "1_day": 199,
+        "7_days": 699,
+        "15_days": 999,
+        "30_days": 1499,
+        "365_days": 14999
+      }
+    }
+  },
+  "identifiers": {
+    "account_number": {
+      "description": "The primary identifier required for loading",
+      "format": "10 digits, numeric only",
+      "example": "0298765432",
+      "location": "Modem sticker, activation SMS, MyHome portal, billing emails"
+    },
+    "modem_serial_number": {
+      "description": "The physical device identifier to be scanned in the hero flow",
+      "format": "12 to 16 characters, alphanumeric with vendor prefix",
+      "vendor_formats": {
+        "huawei": "HWTC + 8 alphanumeric chars (e.g., HWTC12345678) or 48575443 + 8 hex chars",
+        "zte": "ZTEG + 8 alphanumeric chars (e.g., ZTEGC8C03730)",
+        "nokia": "ALCL + 8 alphanumeric chars (e.g., ALCL87654321)"
+      },
+      "location": "Printed on sticker on bottom or back of the ONT/modem device"
+    }
+  },
+  "loading_channels": [
+    {
+      "channel_name": "GCash",
+      "navigation_path": "Open GCash -> Load -> Broadband -> PLDT Home Fiber Prepaid",
+      "settlement_method": "GCash Wallet",
+      "gotchas": [
+        "Users must select 'Load' then 'Broadband'. Using the generic 'Bills Payment' tab will result in a transaction error."
+      ]
+    },
+    {
+      "channel_name": "Maya",
+      "navigation_path": "Open Maya -> Shop -> Broadband tab -> PLDT Home Fiber Prepaid",
+      "settlement_method": "Maya Wallet",
+      "gotchas": [
+        "Users must select 'Shop' then 'Broadband'. Using 'Bills' or 'Maya Load' will result in a transaction error."
+      ]
+    },
+    {
+      "channel_name": "PLDT myHome Web Portal (Guest Checkout)",
+      "navigation_path": "Visit pldthome.info/prepaidload -> Enter account number -> Continue as Guest -> Select load -> Buy Now -> Checkout -> Enter 6-digit OTP -> Select payment method -> Pay Now",
+      "settlement_method": "QR Code (Maya/GCash) or Debit/Credit Card",
+      "gotchas": [
+        "Requires a 6-digit OTP sent via SMS or email to confirm subscription intent before payment."
+      ]
+    }
+  ],
+  "business_rules": {
+    "disconnection_policy": "No top-up for 180 consecutive days results in permanent disconnection and account closure."
+  }
+}
