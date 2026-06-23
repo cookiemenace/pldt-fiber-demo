@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useFlow } from "../../state/flow";
 import { priceFor, VALIDITY_LABEL, type Validity } from "../../data/catalog";
 import { computeExpiry, formatDate, formatPHP } from "../../lib/format";
+import { recordSuccessfulLoad, setConnectionNickname } from "../../store/repository";
+import type { Connection } from "../../store/connection";
 import Button from "../ui/Button";
 import {
   CalendarIcon,
@@ -56,11 +58,76 @@ function SRow({ icon, label, value }: { icon: ReactNode; label: string; value: R
   );
 }
 
+const GHOSTS = ["Home WiFi", "Lola's Bahay", "Shop", "Inay's Fiber"];
+
+/** Part B — opt-in "save this connection" with an optional, ghost-text-led nickname. */
+function SaveConnection({ conn }: { conn: Connection | null }) {
+  const [nickname, setNickname] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [ghostIdx, setGhostIdx] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => setGhostIdx((i) => (i + 1) % GHOSTS.length), 2200);
+    return () => clearInterval(t);
+  }, []);
+
+  if (saved || conn?.nickname) {
+    return (
+      <div className="mt-6 flex items-center gap-2 rounded-2xl bg-pldt-green/8 px-4 py-3 text-sm font-medium text-pldt-green">
+        <CheckIcon className="h-4 w-4 shrink-0" />
+        Saved{conn?.nickname ? ` as "${conn.nickname}"` : ""} — you'll see it on the home screen next time.
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-6 rounded-2xl border border-black/10 bg-mist/60 p-4">
+      <div className="font-semibold text-ink">Save this connection for next time?</div>
+      <div className="mt-0.5 text-xs text-ink-soft">Give it a name so it's easy to find (optional).</div>
+      <input
+        value={nickname}
+        onChange={(e) => setNickname(e.target.value.slice(0, 24))}
+        placeholder={GHOSTS[ghostIdx]}
+        className="mt-3 w-full rounded-xl border-2 border-black/10 bg-white px-4 py-3 text-ink outline-none transition focus:border-pldt-navy"
+      />
+      <button
+        disabled={!conn}
+        onClick={async () => {
+          if (conn) await setConnectionNickname(conn.id, nickname);
+          setSaved(true);
+        }}
+        className={`mt-3 w-full rounded-xl py-3 font-semibold text-white transition ${
+          conn ? "bg-pldt-navy active:scale-[0.99]" : "bg-pldt-navy/40"
+        }`}
+      >
+        Save connection
+      </button>
+    </div>
+  );
+}
+
 export default function Success() {
   const { state, dispatch } = useFlow();
   const validity = (state.validity ?? 30) as Validity;
   const price = priceFor(state.speed, validity);
   const expiry = computeExpiry(validity);
+
+  // Part C safety net — remember the last connection automatically, even if the user
+  // never taps the explicit Save below.
+  const recordedRef = useRef(false);
+  const [conn, setConn] = useState<Connection | null>(null);
+  useEffect(() => {
+    if (recordedRef.current) return;
+    recordedRef.current = true;
+    recordSuccessfulLoad({
+      accountNumber: state.account ?? "",
+      modemSerial: state.serial,
+      pack: { speedMbps: state.speed, validityDays: validity, price },
+    })
+      .then(setConn)
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const share = async () => {
     try {
@@ -71,7 +138,7 @@ export default function Success() {
         )}.`,
       });
     } catch {
-      /* user dismissed / unsupported — no-op */
+      /* dismissed / unsupported */
     }
   };
 
@@ -115,6 +182,8 @@ export default function Success() {
           </div>
         </div>
       </div>
+
+      <SaveConnection conn={conn} />
 
       <div className="mt-6 space-y-3 pb-6">
         <Button onClick={() => dispatch({ type: "RESET" })}>Done</Button>
